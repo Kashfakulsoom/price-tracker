@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Price Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1e293b;
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 0.875rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.65rem 1rem;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+
+    input::placeholder { color: #475569; }
+
+    .btn {
+      width: 100%;
+      padding: 0.75rem;
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 0.5rem;
+    }
+
+    .btn:hover { background: #7dd3fc; }
+    .btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+
+    .message {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .message.success {
+      background: #064e3b;
+      border: 1px solid #065f46;
+      color: #6ee7b7;
+      display: block;
+    }
+
+    .message.error {
+      background: #450a0a;
+      border: 1px solid #7f1d1d;
+      color: #fca5a5;
+      display: block;
+    }
+
+    .products-list { display: flex; flex-direction: column; gap: 1rem; }
+
+    .product-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .product-info { flex: 1; min-width: 200px; }
+
+    .product-title {
+      font-weight: 600;
+      color: #f1f5f9;
+      font-size: 0.95rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .product-url {
+      font-size: 0.78rem;
+      color: #64748b;
+      word-break: break-all;
+      margin-bottom: 0.3rem;
+    }
+
+    .product-meta {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .product-prices { text-align: right; }
+
+    .current-price {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #4ade80;
+    }
+
+    .threshold-price {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .site-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+
+    .badge-amazon { background: #f59e0b20; color: #fbbf24; border: 1px solid #f59e0b40; }
+    .badge-flipkart { background: #3b82f620; color: #60a5fa; border: 1px solid #3b82f640; }
+
+    .delete-btn {
+      background: none;
+      border: 1px solid #ef444440;
+      color: #f87171;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    .delete-btn:hover { background: #ef444420; }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #475569;
+    }
+
+    .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+
+    .loading { text-align: center; padding: 2rem; color: #64748b; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📊 Price Tracker</h1>
+    <p>Amazon & Flipkart price drop alerts via email</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Add Product Form -->
+  <div class="card">
+    <h2>➕ Track a New Product</h2>
+
+    <div class="form-group">
+      <label>Product URL (Amazon or Flipkart)</label>
+      <input type="url" id="productUrl" placeholder="https://www.amazon.in/dp/..." />
+    </div>
+
+    <div class="form-group">
+      <label>Your Email (for alerts)</label>
+      <input type="email" id="userEmail" placeholder="you@gmail.com" />
+    </div>
+
+    <div class="form-group">
+      <label>Alert me when price drops below (₹)</label>
+      <input type="number" id="threshold" placeholder="e.g. 1999" min="1" />
+    </div>
+
+    <button class="btn" onclick="addProduct()" id="addBtn">🔔 Start Tracking</button>
+
+    <div class="message" id="formMessage"></div>
+  </div>
+
+  <!-- Tracked Products -->
+  <div class="card">
+    <h2>📦 Currently Tracking</h2>
+    <div id="productsList" class="loading">Loading...</div>
+  </div>
+
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    onSnapshot,
+    deleteDoc,
+    doc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+  // ⚠️ REPLACE THIS WITH YOUR FIREBASE CONFIG FROM THE CONSOLE
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Listen to products in real-time
+  const productsRef = collection(db, "tracked_products");
+
+  onSnapshot(productsRef, (snapshot) => {
+    const list = document.getElementById("productsList");
+
+    if (snapshot.empty) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">🔍</div>
+          <p>No products tracked yet.<br/>Add one above to get started!</p>
+        </div>`;
+      return;
+    }
+
+    let html = '<div class="products-list">';
+    snapshot.forEach((docSnap) => {
+      const d = docSnap.data();
+      const id = docSnap.id;
+      const site = d.url?.includes("amazon") ? "Amazon" : "Flipkart";
+      const badgeClass = site === "Amazon" ? "badge-amazon" : "badge-flipkart";
+      const lastPrice = d.last_price ? `₹${Number(d.last_price).toLocaleString("en-IN")}` : "Pending...";
+      const checked = d.last_checked ? new Date(d.last_checked).toLocaleString("en-IN") : "Not yet";
+
+      html += `
+        <div class="product-item">
+          <div class="product-info">
+            <div class="product-title">
+              ${d.product_title || "Fetching title..."}
+              <span class="site-badge ${badgeClass}">${site}</span>
+            </div>
+            <div class="product-url">${d.url}</div>
+            <div class="product-meta">📧 ${d.email} &nbsp;|&nbsp; Last checked: ${checked}</div>
+          </div>
+          <div class="product-prices">
+            <div class="current-price">${lastPrice}</div>
+            <div class="threshold-price">Alert below ₹${Number(d.threshold).toLocaleString("en-IN")}</div>
+          </div>
+          <button class="delete-btn" onclick="window.deleteProduct('${id}')">🗑 Remove</button>
+        </div>`;
+    });
+    html += '</div>';
+    list.innerHTML = html;
+  });
+
+  // Add product
+  window.addProduct = async function () {
+    const url = document.getElementById("productUrl").value.trim();
+    const email = document.getElementById("userEmail").value.trim();
+    const threshold = parseFloat(document.getElementById("threshold").value);
+    const msgEl = document.getElementById("formMessage");
+    const btn = document.getElementById("addBtn");
+
+    msgEl.className = "message";
+    msgEl.style.display = "none";
+
+    if (!url || !email || !threshold) {
+      msgEl.textContent = "Please fill in all fields.";
+      msgEl.className = "message error";
+      return;
+    }
+
+    if (!url.includes("amazon") && !url.includes("flipkart")) {
+      msgEl.textContent = "Only Amazon.in and Flipkart URLs are supported.";
+      msgEl.className = "message error";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Adding...";
+
+    try {
+      await addDoc(productsRef, {
+        url,
+        email,
+        threshold,
+        added_at: serverTimestamp(),
+        last_price: null,
+        last_checked: null,
+        product_title: null,
+      });
+
+      document.getElementById("productUrl").value = "";
+      document.getElementById("threshold").value = "";
+      msgEl.textContent = "✅ Product added! The tracker will check it on the next cycle.";
+      msgEl.className = "message success";
+    } catch (err) {
+      msgEl.textContent = "❌ Error: " + err.message;
+      msgEl.className = "message error";
+    }
+
+    btn.disabled = false;
+    btn.textContent = "🔔 Start Tracking";
+  };
+
+  // Delete product
+  window.deleteProduct = async function (id) {
+    if (confirm("Stop tracking this product?")) {
+      await deleteDoc(doc(db, "tracked_products", id));
+    }
+  };
+</script>
+
+</body>
+</html>
